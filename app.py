@@ -8,8 +8,15 @@ def view_customers():
     cursor.execute("SELECT * FROM customers LIMIT 10")
     customers = cursor.fetchall()
 
+    print("\nCUSTOMER LIST")
+    print("-" * 80)
+    print(f"{'ID':<6}{'Name':<20}{'Email':<35}{'Region':<10}")
+    print("-" * 80)
+
     for customer in customers:
-        print(customer)
+        print(f"{customer[0]:<6}{customer[1]:<20}{customer[2]:<35}{customer[3]:<10}")
+
+    print("-" * 80)
 
     cursor.close()
     connection.close()
@@ -22,8 +29,16 @@ def view_products():
     cursor.execute("SELECT * FROM products LIMIT 10")
     products = cursor.fetchall()
 
+    print("\nPRODUCT LIST")
+    print("-" * 65)
+    print(f"{'ID':<6}{'Product Name':<20}{'Category':<20}{'Price':>12}")
+    print("-" * 65)
+
     for product in products:
-        print(product)
+        price = f"${product[3]:,.2f}"
+        print(f"{product[0]:<6}{product[1]:<20}{product[2]:<20}{price:>12}")
+
+    print("-" * 65)
 
     cursor.close()
     connection.close()
@@ -49,8 +64,16 @@ def search_products():
     if not products:
         print("No products found.")
     else:
+        print(f"\nPRODUCTS IN CATEGORY: {category.upper()}")
+        print("-" * 65)
+        print(f"{'ID':<6}{'Product Name':<20}{'Category':<20}{'Price':>12}")
+        print("-" * 65)
+
         for product in products:
-            print(product)
+            price = f"${product[3]:,.2f}"
+            print(f"{product[0]:<6}{product[1]:<20}{product[2]:<20}{price:>12}")
+
+        print("-" * 65)
 
     cursor.close()
     connection.close()
@@ -80,8 +103,16 @@ def view_customer_orders():
     if not orders:
         print("No orders found.")
     else:
+        print(f"\nORDERS FOR CUSTOMER {customer_id}")
+        print("-" * 65)
+        print(f"{'Order ID':<15}{'Customer ID':<15}{'Order Date':<15}{'Status':<15}")
+        print("-" * 65)
+
         for order in orders:
-            print(order)
+            order_date = str(order[2])
+            print(f"{order[0]:<15}{order[1]:<15}{order_date:<15}{order[3]:<15}")
+
+        print("-" * 65)
 
     cursor.close()
     connection.close()
@@ -115,7 +146,11 @@ def calculate_order_total():
         if total is None:
             total = 0
 
-        print(f"Order Total: ${total:.2f}")
+        print("\nORDER SUMMARY")
+        print("-" * 35)
+        print("Order ID:", order_id)
+        print(f"Order Total: ${total:,.2f}")
+        print("-" * 35)
 
     cursor.close()
     connection.close()
@@ -128,11 +163,18 @@ def view_category_sales():
     cursor.execute("SELECT * FROM category_sales")
     sales = cursor.fetchall()
 
+    print("\nSALES BY CATEGORY")
+    print("-" * 65)
+    print(f"{'Category':<20}{'Total Quantity':>18}{'Total Sales':>22}")
+    print("-" * 65)
+
     for sale in sales:
-        print("Category:", sale[0])
-        print("Total Quantity:", sale[1])
-        print(f"Total Sales: ${sale[2]:,.2f}")
-        print()
+        quantity = f"{sale[1]:,}"
+        total = f"${sale[2]:,.2f}"
+
+        print(f"{sale[0]:<20}{quantity:>18}{total:>22}")
+
+    print("-" * 65)
 
     cursor.close()
     connection.close()
@@ -199,9 +241,16 @@ def create_order():
 
         connection.commit()
 
-        print("Order created successfully!")
+        print("\nORDER CREATED SUCCESSFULLY!")
+        print("-" * 40)
         print("Order ID:", order_id)
-        print(f"Order Total: ${price * quantity:.2f}")
+        print("Customer ID:", customer_id)
+        print("Product ID:", product_id)
+        print("Quantity:", quantity)
+        print(f"Unit Price: ${price:,.2f}")
+        print(f"Order Total: ${price * quantity:,.2f}")
+        print("Status: Pending")
+        print("-" * 40)
 
     except Exception as error:
         connection.rollback()
@@ -215,9 +264,9 @@ def create_order():
 def main():
     while True:
         print()
-        print("====================================")
-        print("      E-COMMERCE DATABASE SYSTEM")
-        print("====================================")
+        print("============================================")
+        print("         E-COMMERCE DATABASE SYSTEM")
+        print("============================================")
         print("1. View Customers")
         print("2. View Products")
         print("3. Search Products by Category")
@@ -226,6 +275,7 @@ def main():
         print("6. View Sales by Category")
         print("7. Create New Order")
         print("8. Exit")
+        print("============================================")
 
         choice = input("Enter your choice: ")
 
